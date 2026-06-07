@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Propcloud API - Rental Property Management SaaS
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard summary operations
+  - name: properties
+    description: Property management
+  - name: tenants
+    description: Tenant management
+  - name: receipts
+    description: Receipt and expense management
+  - name: payments
+    description: Rent payment management
+  - name: maintenance
+    description: Maintenance request management
+  - name: messages
+    description: Messaging between managers and tenants/applicants
+  - name: applications
+    description: Rental applications
+  - name: listings
+    description: Property listings and advertising
+  - name: leases
+    description: Lease management and e-signing
+  - name: reports
+    description: Accounting and financial reports
+  - name: users
+    description: User profile and account management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +48,1821 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # ── PROPERTIES ─────────────────────────────────────────────────────────────
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List all properties
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a new property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyInput"
+      responses:
+        "201":
+          description: Created property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyUpdate"
+      responses:
+        "200":
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /properties/{id}/financials/{year}:
+    get:
+      operationId: getPropertyFinancials
+      tags: [properties]
+      summary: Get income/expense summary for a property by year
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property financials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyFinancials"
+
+  # ── TENANTS ────────────────────────────────────────────────────────────────
+  /tenants:
+    get:
+      operationId: listTenants
+      tags: [tenants]
+      summary: List all tenants
+      responses:
+        "200":
+          description: List of tenants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tenant"
+    post:
+      operationId: createTenant
+      tags: [tenants]
+      summary: Add a tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantInput"
+      responses:
+        "201":
+          description: Created tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  /tenants/{id}:
+    get:
+      operationId: getTenant
+      tags: [tenants]
+      summary: Get a tenant by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+    patch:
+      operationId: updateTenant
+      tags: [tenants]
+      summary: Update a tenant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantUpdate"
+      responses:
+        "200":
+          description: Updated tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  # ── RECEIPTS / EXPENSES ────────────────────────────────────────────────────
+  /receipts:
+    get:
+      operationId: listReceipts
+      tags: [receipts]
+      summary: List all receipts/expenses
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of receipts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Receipt"
+    post:
+      operationId: createReceipt
+      tags: [receipts]
+      summary: Create a receipt/expense entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptInput"
+      responses:
+        "201":
+          description: Created receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+
+  /receipts/{id}:
+    get:
+      operationId: getReceipt
+      tags: [receipts]
+      summary: Get a receipt by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+    patch:
+      operationId: updateReceipt
+      tags: [receipts]
+      summary: Update a receipt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptUpdate"
+      responses:
+        "200":
+          description: Updated receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+    delete:
+      operationId: deleteReceipt
+      tags: [receipts]
+      summary: Delete a receipt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /receipts/scan:
+    post:
+      operationId: scanReceipt
+      tags: [receipts]
+      summary: AI-scan a receipt image and extract data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptScanInput"
+      responses:
+        "200":
+          description: Extracted receipt data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptScanResult"
+
+  /receipts/by-category:
+    get:
+      operationId: getReceiptsByCategory
+      tags: [receipts]
+      summary: Get expenses grouped by category
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Expenses by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategorySummary"
+
+  # ── PAYMENTS ───────────────────────────────────────────────────────────────
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List rent payments
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+        - name: tenantId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: recordPayment
+      tags: [payments]
+      summary: Record a rent payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Recorded payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/checkout:
+    post:
+      operationId: createPaymentCheckout
+      tags: [payments]
+      summary: Create a Stripe checkout session for rent payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "200":
+          description: Checkout session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResult"
+
+  # ── MAINTENANCE ────────────────────────────────────────────────────────────
+  /maintenance:
+    get:
+      operationId: listMaintenanceRequests
+      tags: [maintenance]
+      summary: List maintenance requests
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of maintenance requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MaintenanceRequest"
+    post:
+      operationId: createMaintenanceRequest
+      tags: [maintenance]
+      summary: Submit a maintenance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceRequestInput"
+      responses:
+        "201":
+          description: Created maintenance request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceRequest"
+
+  /maintenance/{id}:
+    get:
+      operationId: getMaintenanceRequest
+      tags: [maintenance]
+      summary: Get a maintenance request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Maintenance request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceRequest"
+    patch:
+      operationId: updateMaintenanceRequest
+      tags: [maintenance]
+      summary: Update a maintenance request status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceRequestUpdate"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceRequest"
+
+  # ── MESSAGES ───────────────────────────────────────────────────────────────
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages for the current user
+      parameters:
+        - name: threadId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /messages/threads:
+    get:
+      operationId: listMessageThreads
+      tags: [messages]
+      summary: List message threads for current user
+      responses:
+        "200":
+          description: List of threads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MessageThread"
+
+  # ── APPLICATIONS ───────────────────────────────────────────────────────────
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List rental applications
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+    post:
+      operationId: createApplication
+      tags: [applications]
+      summary: Submit a rental application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationInput"
+      responses:
+        "201":
+          description: Submitted application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      tags: [applications]
+      summary: Get an application by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+    patch:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationUpdate"
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  # ── LISTINGS ───────────────────────────────────────────────────────────────
+  /listings:
+    get:
+      operationId: listListings
+      tags: [listings]
+      summary: List property listings
+      responses:
+        "200":
+          description: List of listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a property listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingInput"
+      responses:
+        "201":
+          description: Created listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+
+  /listings/{id}:
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingUpdate"
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /listings/{id}/syndicate:
+    post:
+      operationId: syndicateListing
+      tags: [listings]
+      summary: Syndicate listing to selected external sites
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyndicationInput"
+      responses:
+        "200":
+          description: Syndication result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyndicationResult"
+
+  # ── LEASES ─────────────────────────────────────────────────────────────────
+  /leases:
+    get:
+      operationId: listLeases
+      tags: [leases]
+      summary: List leases
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of leases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lease"
+    post:
+      operationId: createLease
+      tags: [leases]
+      summary: Create a lease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaseInput"
+      responses:
+        "201":
+          description: Created lease
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lease"
+
+  /leases/{id}:
+    get:
+      operationId: getLease
+      tags: [leases]
+      summary: Get a lease by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lease
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lease"
+    patch:
+      operationId: updateLease
+      tags: [leases]
+      summary: Update a lease
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaseUpdate"
+      responses:
+        "200":
+          description: Updated lease
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lease"
+
+  /leases/{id}/send-for-signing:
+    post:
+      operationId: sendLeaseForSigning
+      tags: [leases]
+      summary: Send lease for e-signature
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Signing request sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigningResult"
+
+  # ── REPORTS ────────────────────────────────────────────────────────────────
+  /reports/year-end:
+    get:
+      operationId: getYearEndReport
+      tags: [reports]
+      summary: Generate year-end accounting report
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Year-end report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YearEndReport"
+
+  /reports/income-expense:
+    get:
+      operationId: getIncomeExpenseReport
+      tags: [reports]
+      summary: Income vs expense report by period
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Income vs expense data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyFinancials"
+
+  # ── USERS / ACCOUNT ────────────────────────────────────────────────────────
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateCurrentUser
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/subscription:
+    get:
+      operationId: getSubscription
+      tags: [users]
+      summary: Get current subscription info
+      responses:
+        "200":
+          description: Subscription info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionInfo"
+
+  /users/subscription/checkout:
+    post:
+      operationId: createSubscriptionCheckout
+      tags: [users]
+      summary: Create subscription checkout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionCheckoutInput"
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── DASHBOARD ──────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalProperties, totalTenants, monthlyIncome, monthlyExpenses, openMaintenanceRequests, pendingApplications, occupancyRate]
+      properties:
+        totalProperties:
+          type: integer
+        totalTenants:
+          type: integer
+        monthlyIncome:
+          type: number
+        monthlyExpenses:
+          type: number
+        openMaintenanceRequests:
+          type: integer
+        pendingApplications:
+          type: integer
+        occupancyRate:
+          type: number
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        propertyName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    # ── PROPERTY ──────────────────────────────────────────────────────────
+    Property:
+      type: object
+      required: [id, name, address, city, state, zip, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        bedrooms:
+          type: ["integer", "null"]
+        bathrooms:
+          type: ["number", "null"]
+        squareFeet:
+          type: ["integer", "null"]
+        rentAmount:
+          type: ["number", "null"]
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        currentTenantId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    PropertyInput:
+      type: object
+      required: [name, address, city, state, zip, type]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        type:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: number
+        squareFeet:
+          type: integer
+        rentAmount:
+          type: number
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    PropertyUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: number
+        squareFeet:
+          type: integer
+        rentAmount:
+          type: number
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    PropertyFinancials:
+      type: object
+      required: [propertyId, year, totalIncome, totalExpenses, netIncome]
+      properties:
+        propertyId:
+          type: integer
+        year:
+          type: integer
+        totalIncome:
+          type: number
+        totalExpenses:
+          type: number
+        netIncome:
+          type: number
+        expensesByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    # ── TENANT ────────────────────────────────────────────────────────────
+    Tenant:
+      type: object
+      required: [id, firstName, lastName, email, status, createdAt]
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        status:
+          type: string
+        propertyId:
+          type: ["integer", "null"]
+        propertyName:
+          type: ["string", "null"]
+        leaseStartDate:
+          type: ["string", "null"]
+        leaseEndDate:
+          type: ["string", "null"]
+        rentAmount:
+          type: ["number", "null"]
+        clerkUserId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TenantInput:
+      type: object
+      required: [firstName, lastName, email]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        propertyId:
+          type: integer
+        leaseStartDate:
+          type: string
+        leaseEndDate:
+          type: string
+        rentAmount:
+          type: number
+
+    TenantUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+        propertyId:
+          type: integer
+        leaseStartDate:
+          type: string
+        leaseEndDate:
+          type: string
+        rentAmount:
+          type: number
+
+    # ── RECEIPT ───────────────────────────────────────────────────────────
+    Receipt:
+      type: object
+      required: [id, propertyId, amount, vendor, category, date, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        vendor:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        date:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        aiScanned:
+          type: boolean
+        createdAt:
+          type: string
+
+    ReceiptInput:
+      type: object
+      required: [propertyId, amount, vendor, category, date]
+      properties:
+        propertyId:
+          type: integer
+        amount:
+          type: number
+        vendor:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        imageUrl:
+          type: string
+        aiScanned:
+          type: boolean
+
+    ReceiptUpdate:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+        amount:
+          type: number
+        vendor:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        imageUrl:
+          type: string
+
+    ReceiptScanInput:
+      type: object
+      required: [imageBase64]
+      properties:
+        imageBase64:
+          type: string
+        imageUrl:
+          type: string
+
+    ReceiptScanResult:
+      type: object
+      required: [vendor, amount, date, category]
+      properties:
+        vendor:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        confidence:
+          type: number
+
+    CategorySummary:
+      type: object
+      required: [category, total, count]
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+        count:
+          type: integer
+
+    # ── PAYMENT ───────────────────────────────────────────────────────────
+    Payment:
+      type: object
+      required: [id, propertyId, tenantId, amount, type, status, paymentDate, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+        tenantName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        type:
+          type: string
+        status:
+          type: string
+        paymentDate:
+          type: string
+        stripePaymentId:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PaymentInput:
+      type: object
+      required: [propertyId, tenantId, amount, type, paymentDate]
+      properties:
+        propertyId:
+          type: integer
+        tenantId:
+          type: integer
+        amount:
+          type: number
+        type:
+          type: string
+        paymentDate:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+
+    CheckoutInput:
+      type: object
+      required: [propertyId, tenantId, amount]
+      properties:
+        propertyId:
+          type: integer
+        tenantId:
+          type: integer
+        amount:
+          type: number
+        description:
+          type: string
+
+    CheckoutResult:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        sessionId:
+          type: string
+
+    # ── MAINTENANCE ───────────────────────────────────────────────────────
+    MaintenanceRequest:
+      type: object
+      required: [id, propertyId, title, description, priority, status, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        tenantId:
+          type: ["integer", "null"]
+        tenantName:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+        status:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        resolvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MaintenanceRequestInput:
+      type: object
+      required: [propertyId, title, description, priority]
+      properties:
+        propertyId:
+          type: integer
+        tenantId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+        imageUrl:
+          type: string
+
+    MaintenanceRequestUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+        status:
+          type: string
+        imageUrl:
+          type: string
+
+    # ── MESSAGES ──────────────────────────────────────────────────────────
+    Message:
+      type: object
+      required: [id, threadId, senderName, body, createdAt]
+      properties:
+        id:
+          type: integer
+        threadId:
+          type: integer
+        senderId:
+          type: string
+        senderName:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [threadId, body]
+      properties:
+        threadId:
+          type: integer
+        body:
+          type: string
+
+    MessageThread:
+      type: object
+      required: [id, subject, participantNames, lastMessageAt, unreadCount]
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        propertyId:
+          type: ["integer", "null"]
+        propertyName:
+          type: ["string", "null"]
+        participantNames:
+          type: array
+          items:
+            type: string
+        lastMessageAt:
+          type: string
+        unreadCount:
+          type: integer
+        lastMessage:
+          type: ["string", "null"]
+
+    # ── APPLICATION ───────────────────────────────────────────────────────
+    Application:
+      type: object
+      required: [id, propertyId, applicantName, applicantEmail, status, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        applicantName:
+          type: string
+        applicantEmail:
+          type: string
+        applicantPhone:
+          type: ["string", "null"]
+        monthlyIncome:
+          type: ["number", "null"]
+        employer:
+          type: ["string", "null"]
+        references:
+          type: ["string", "null"]
+        hasPets:
+          type: boolean
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ApplicationInput:
+      type: object
+      required: [propertyId, applicantName, applicantEmail]
+      properties:
+        propertyId:
+          type: integer
+        applicantName:
+          type: string
+        applicantEmail:
+          type: string
+        applicantPhone:
+          type: string
+        monthlyIncome:
+          type: number
+        employer:
+          type: string
+        references:
+          type: string
+        hasPets:
+          type: boolean
+        notes:
+          type: string
+
+    ApplicationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        notes:
+          type: string
+
+    # ── LISTING ───────────────────────────────────────────────────────────
+    Listing:
+      type: object
+      required: [id, propertyId, title, rentAmount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        rentAmount:
+          type: number
+        availableDate:
+          type: ["string", "null"]
+        status:
+          type: string
+        syndicatedTo:
+          type: array
+          items:
+            type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    ListingInput:
+      type: object
+      required: [propertyId, title, rentAmount]
+      properties:
+        propertyId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        rentAmount:
+          type: number
+        availableDate:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+
+    ListingUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        rentAmount:
+          type: number
+        availableDate:
+          type: string
+        status:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+
+    SyndicationInput:
+      type: object
+      required: [platforms]
+      properties:
+        platforms:
+          type: array
+          items:
+            type: string
+
+    SyndicationResult:
+      type: object
+      required: [syndicatedTo, failedPlatforms]
+      properties:
+        syndicatedTo:
+          type: array
+          items:
+            type: string
+        failedPlatforms:
+          type: array
+          items:
+            type: string
+
+    # ── LEASE ─────────────────────────────────────────────────────────────
+    Lease:
+      type: object
+      required: [id, propertyId, tenantId, startDate, endDate, rentAmount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        tenantId:
+          type: integer
+        tenantName:
+          type: ["string", "null"]
+        startDate:
+          type: string
+        endDate:
+          type: string
+        rentAmount:
+          type: number
+        depositAmount:
+          type: ["number", "null"]
+        status:
+          type: string
+        signedByTenant:
+          type: boolean
+        signedByManager:
+          type: boolean
+        documentUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LeaseInput:
+      type: object
+      required: [propertyId, tenantId, startDate, endDate, rentAmount]
+      properties:
+        propertyId:
+          type: integer
+        tenantId:
+          type: integer
+        startDate:
+          type: string
+        endDate:
+          type: string
+        rentAmount:
+          type: number
+        depositAmount:
+          type: number
+        documentUrl:
+          type: string
+
+    LeaseUpdate:
+      type: object
+      properties:
+        startDate:
+          type: string
+        endDate:
+          type: string
+        rentAmount:
+          type: number
+        depositAmount:
+          type: number
+        status:
+          type: string
+        signedByTenant:
+          type: boolean
+        signedByManager:
+          type: boolean
+        documentUrl:
+          type: string
+
+    SigningResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        signingUrl:
+          type: ["string", "null"]
+
+    # ── REPORTS ───────────────────────────────────────────────────────────
+    YearEndReport:
+      type: object
+      required: [year, totalIncome, totalExpenses, netIncome, properties]
+      properties:
+        year:
+          type: integer
+        totalIncome:
+          type: number
+        totalExpenses:
+          type: number
+        netIncome:
+          type: number
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/PropertyFinancials"
+        expensesByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    MonthlyFinancials:
+      type: object
+      required: [month, income, expenses]
+      properties:
+        month:
+          type: string
+        income:
+          type: number
+        expenses:
+          type: number
+
+    # ── USER ──────────────────────────────────────────────────────────────
+    UserProfile:
+      type: object
+      required: [id, clerkUserId, email, role, tier, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        role:
+          type: string
+        tier:
+          type: string
+        stripeCustomerId:
+          type: ["string", "null"]
+        stripeSubscriptionId:
+          type: ["string", "null"]
+        scanCreditsUsed:
+          type: integer
+        createdAt:
+          type: string
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+
+    SubscriptionInfo:
+      type: object
+      required: [tier, status]
+      properties:
+        tier:
+          type: string
+        status:
+          type: string
+        currentPeriodEnd:
+          type: ["string", "null"]
+        cancelAtPeriodEnd:
+          type: boolean
+        planName:
+          type: ["string", "null"]
+        monthlyPrice:
+          type: ["number", "null"]
+
+    SubscriptionCheckoutInput:
+      type: object
+      required: [planId]
+      properties:
+        planId:
+          type: string

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Propcloud Web App"
+version = "1.0.0"
+id = "artifacts/propcloud-web"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18931
+
+[services.development]
+run = "pnpm --filter @workspace/propcloud-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/propcloud-web", "run", "build" ]
+publicDir = "artifacts/propcloud-web/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18931"
+BASE_PATH = "/"

@@ -1,1 +1,1 @@
-- [Rental Property SaaS Project](rental-saas-project.md) — property management SaaS with receipt scanning, tenant portal, and year-end accounting; conversation in progress, not yet built
+- [Propcloud architecture](propcloud-arch.md) — stack decisions, tier limits, codegen quirks, and API wiring patterns for this project.
