@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/propcloud-deck/"
+title = "Propcloud Team Overview"
+version = "1.0.0"
+id = "artifacts/propcloud-deck"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/propcloud-deck/" ]
+localPort = 22779
+
+[services.development]
+run = "pnpm --filter @workspace/propcloud-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/propcloud-deck", "run", "build" ]
+publicDir = "artifacts/propcloud-deck/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22779"
+BASE_PATH = "/propcloud-deck/"
