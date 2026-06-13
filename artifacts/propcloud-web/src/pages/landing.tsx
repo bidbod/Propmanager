@@ -32,11 +32,11 @@ export default function LandingPage() {
             <Link href="/sign-up">
               <Button size="lg" className="text-base h-12 px-8">Start your free trial</Button>
             </Link>
-            <Button size="lg" variant="outline" className="text-base h-12 px-8">View Demo</Button>
+            <Button size="lg" variant="outline" className="text-base h-12 px-8" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>View Demo</Button>
           </div>
         </section>
 
-        <section className="py-20 bg-muted/30 px-6">
+        <section id="features" className="py-20 bg-muted/30 px-6">
           <div className="max-w-6xl mx-auto">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
               {[
