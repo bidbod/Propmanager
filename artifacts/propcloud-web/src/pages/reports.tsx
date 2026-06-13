@@ -131,13 +131,13 @@ export default function Reports() {
                     {report.expensesByCategory.map(cat => (
                       <div key={cat.category}>
                         <div className="flex justify-between text-sm mb-1">
-                          <span className="capitalize font-medium">{cat.category.replace('_', ' ')}</span>
-                          <span className="font-semibold">${cat.total.toLocaleString()}</span>
+                          <span className="capitalize font-medium">{cat.category?.replace('_', ' ')}</span>
+                          <span className="font-semibold">${Number(cat.total ?? 0).toLocaleString()}</span>
                         </div>
                         <div className="w-full bg-muted rounded-full h-2">
-                          <div 
-                            className="bg-primary h-2 rounded-full" 
-                            style={{ width: `${Math.max(2, (cat.total / report.totalExpenses) * 100)}%` }}
+                          <div
+                            className="bg-primary h-2 rounded-full"
+                            style={{ width: `${Math.max(2, (Number(cat.total ?? 0) / Math.max(1, report.totalExpenses)) * 100)}%` }}
                           ></div>
                         </div>
                       </div>
@@ -170,17 +170,18 @@ export default function Reports() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                      {report.properties.map(p => {
-                        const propName = properties?.find(pr => pr.id === p.propertyId)?.name || `Property #${p.propertyId}`;
-                        return (
-                          <tr key={p.propertyId}>
-                            <td className="px-4 py-3 font-medium truncate max-w-[150px]">{propName}</td>
-                            <td className="px-4 py-3 text-right text-green-600">${p.totalIncome.toLocaleString()}</td>
-                            <td className="px-4 py-3 text-right text-destructive">${p.totalExpenses.toLocaleString()}</td>
-                            <td className="px-4 py-3 text-right font-bold">${p.netIncome.toLocaleString()}</td>
-                          </tr>
-                        );
-                      })}
+                      {properties && properties.length > 0 ? properties.map(p => (
+                        <tr key={p.id}>
+                          <td className="px-4 py-3 font-medium truncate max-w-[150px]">{p.name}</td>
+                          <td className="px-4 py-3 text-right text-green-600">—</td>
+                          <td className="px-4 py-3 text-right text-destructive">—</td>
+                          <td className="px-4 py-3 text-right font-bold">—</td>
+                        </tr>
+                      )) : (
+                        <tr>
+                          <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">No properties to display.</td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
