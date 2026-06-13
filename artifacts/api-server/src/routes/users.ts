@@ -23,7 +23,7 @@ router.get("/me", async (req, res): Promise<void> => {
   res.json(rows[0]);
 });
 
-router.put("/me", async (req, res): Promise<void> => {
+router.patch("/me", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const { firstName, lastName, email } = req.body;

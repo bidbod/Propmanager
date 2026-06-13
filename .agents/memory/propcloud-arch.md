@@ -42,4 +42,22 @@ description: Key decisions, constraints, and wiring patterns for the Propcloud p
 - `/api/listings`, `/api/listings/:id`, `/api/listings/:id/syndicate`
 - `/api/leases`, `/api/leases/:id`, `/api/leases/:id/send-for-signing`
 - `/api/reports/year-end`, `/api/reports/income-expense`
-- `/api/me`, `/api/subscription`, `/api/subscription/checkout`
+- `/api/users/me` (GET + PATCH), `/api/users/subscription`, `/api/users/subscription/checkout`
+
+## Known API wiring gotchas
+- Users router MUST be mounted as `router.use("/users", usersRouter)` — without the prefix the routes land at `/api/me` (404).
+- The OpenAPI spec uses `patch` for `updateCurrentUser` — server must use `router.patch`, not `router.put`.
+- `PUT /api/users/me` was the original wrong method; generated client always sends PATCH.
+- `GET /api/users/me` auto-creates a user record (upsert on first visit); `PATCH /api/users/me` also upserts if the record is somehow missing.
+
+## Radix Select / shadcn gotcha
+- `<SelectItem value="">` throws a runtime crash: "A <Select.Item /> must have a value prop that is not an empty string."
+- Use a sentinel like `"__none__"` for the "None / unassigned" option, and filter it out in form submission logic.
+
+## Tenant dropdown in dialogs
+- Leases and Payments dialogs show ALL tenants (no property filter). Filtering by propertyId caused empty lists when tenants were created without a property assignment.
+- **Why:** Most tenants are assigned a property at lease-creation time, not at tenant-creation time.
+
+## Cache invalidation pattern
+- After any mutation, call `qc.invalidateQueries({ queryKey: get<List>QueryKey() })` in `onSuccess`.
+- The tenant maintenance page (tenant portal) was missing this — list didn't refresh after submit.
