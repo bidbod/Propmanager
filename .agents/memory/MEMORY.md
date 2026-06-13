@@ -1,1 +1,3 @@
-- [Propcloud architecture](propcloud-arch.md) — stack decisions, tier limits, codegen quirks, and API wiring patterns for this project.
+- [API route method mismatch](api-patch-vs-put.md) — all update routes must use router.patch not router.put (OpenAPI spec uses PATCH, client generated from it)
+- [Lease status on creation](lease-status-draft.md) — new leases should be created with status "draft", not "active"; they go active after e-signing
+- [Test plan API steps auth](testing-api-steps-auth.md) — [API] steps in test plans do NOT use Clerk auth; create prerequisite data via [Browser] UI steps instead

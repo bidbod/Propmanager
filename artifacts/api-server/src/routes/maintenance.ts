@@ -54,7 +54,7 @@ router.get("/maintenance/:id", async (req, res): Promise<void> => {
   res.json(rows[0]);
 });
 
-router.put("/maintenance/:id", async (req, res): Promise<void> => {
+router.patch("/maintenance/:id", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = parseInt(req.params.id);

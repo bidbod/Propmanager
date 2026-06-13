@@ -56,7 +56,7 @@ router.get("/applications/:id", async (req, res): Promise<void> => {
   res.json(rows[0]);
 });
 
-router.put("/applications/:id", async (req, res): Promise<void> => {
+router.patch("/applications/:id", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = parseInt(req.params.id);

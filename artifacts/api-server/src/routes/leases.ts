@@ -42,7 +42,7 @@ router.post("/leases", async (req, res): Promise<void> => {
   const { propertyId, tenantId, startDate, endDate, rentAmount, depositAmount, documentUrl } = req.body;
   const [row] = await db.insert(leasesTable).values({
     ownerClerkUserId: userId, propertyId, tenantId, startDate, endDate, rentAmount,
-    depositAmount: depositAmount ?? null, status: "active", signedByTenant: false, signedByManager: false,
+    depositAmount: depositAmount ?? null, status: "draft", signedByTenant: false, signedByManager: false,
     documentUrl: documentUrl ?? null,
   }).returning();
   res.status(201).json(row);
@@ -57,7 +57,7 @@ router.get("/leases/:id", async (req, res): Promise<void> => {
   res.json(rows[0]);
 });
 
-router.put("/leases/:id", async (req, res): Promise<void> => {
+router.patch("/leases/:id", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = parseInt(req.params.id);
