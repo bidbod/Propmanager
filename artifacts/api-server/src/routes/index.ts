@@ -29,6 +29,6 @@ router.use(applicationsRouter);
 router.use(listingsRouter);
 router.use(leasesRouter);
 router.use(reportsRouter);
-router.use(usersRouter);
+router.use("/users", usersRouter);
 
 export default router;

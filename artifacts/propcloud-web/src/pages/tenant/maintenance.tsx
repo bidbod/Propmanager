@@ -1,4 +1,5 @@
-import { useListMaintenanceRequests, useCreateMaintenanceRequest } from "@workspace/api-client-react";
+import { useListMaintenanceRequests, useCreateMaintenanceRequest, getListMaintenanceRequestsQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ const reqSchema = z.object({
 export default function TenantMaintenance() {
   const { data: requests, isLoading } = useListMaintenanceRequests();
   const createMutation = useCreateMaintenanceRequest();
+  const qc = useQueryClient();
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const { user } = useUser();
@@ -45,6 +47,7 @@ export default function TenantMaintenance() {
       { data: { propertyId: 1, ...values } },
       {
         onSuccess: () => {
+          qc.invalidateQueries({ queryKey: getListMaintenanceRequestsQueryKey() });
           toast({ title: "Request submitted successfully" });
           setIsOpen(false);
           form.reset();

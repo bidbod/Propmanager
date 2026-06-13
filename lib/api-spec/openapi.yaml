@@ -604,6 +604,23 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MessageThread"
+    post:
+      operationId: createMessageThread
+      tags: [messages]
+      summary: Create a new message thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreadInput"
+      responses:
+        "201":
+          description: Created thread with first message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageThread"
 
   # ── APPLICATIONS ───────────────────────────────────────────────────────────
   /applications:
@@ -1501,6 +1518,19 @@ components:
           type: string
         createdAt:
           type: string
+
+    ThreadInput:
+      type: object
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+        body:
+          type: string
+        tenantId:
+          type: integer
+        propertyId:
+          type: integer
 
     MessageInput:
       type: object

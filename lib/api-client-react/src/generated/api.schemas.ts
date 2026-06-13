@@ -286,6 +286,13 @@ export interface Message {
   createdAt: string;
 }
 
+export interface ThreadInput {
+  subject: string;
+  body: string;
+  tenantId?: number;
+  propertyId?: number;
+}
+
 export interface MessageInput {
   threadId: number;
   body: string;

@@ -56,6 +56,7 @@ export * from './syndicationResult';
 export * from './tenant';
 export * from './tenantInput';
 export * from './tenantUpdate';
+export * from './threadInput';
 export * from './userProfile';
 export * from './userProfileUpdate';
 export * from './yearEndReport';

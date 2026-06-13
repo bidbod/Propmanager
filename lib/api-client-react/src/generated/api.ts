@@ -70,6 +70,7 @@ import type {
   Tenant,
   TenantInput,
   TenantUpdate,
+  ThreadInput,
   UserProfile,
   UserProfileUpdate,
   YearEndReport
@@ -2354,6 +2355,77 @@ export function useListMessageThreads<TData = Awaited<ReturnType<typeof listMess
 
 
 
+
+export const getCreateMessageThreadUrl = () => {
+
+
+
+
+  return `/api/messages/threads`
+}
+
+/**
+ * @summary Create a new message thread
+ */
+export const createMessageThread = async (threadInput: ThreadInput, options?: RequestInit): Promise<MessageThread> => {
+
+  return customFetch<MessageThread>(getCreateMessageThreadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      threadInput,)
+  }
+);}
+
+
+
+
+export const getCreateMessageThreadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMessageThread>>, TError,{data: BodyType<ThreadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMessageThread>>, TError,{data: BodyType<ThreadInput>}, TContext> => {
+
+const mutationKey = ['createMessageThread'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMessageThread>>, {data: BodyType<ThreadInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMessageThread(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMessageThreadMutationResult = NonNullable<Awaited<ReturnType<typeof createMessageThread>>>
+    export type CreateMessageThreadMutationBody = BodyType<ThreadInput>
+    export type CreateMessageThreadMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new message thread
+ */
+export const useCreateMessageThread = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMessageThread>>, TError,{data: BodyType<ThreadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMessageThread>>,
+        TError,
+        {data: BodyType<ThreadInput>},
+        TContext
+      > => {
+      return useMutation(getCreateMessageThreadMutationOptions(options));
+    }
 
 export const getListApplicationsUrl = (params?: ListApplicationsParams,) => {
   const normalizedParams = new URLSearchParams();

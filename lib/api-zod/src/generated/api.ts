@@ -608,6 +608,17 @@ export const ListMessageThreadsResponse = zod.array(ListMessageThreadsResponseIt
 
 
 /**
+ * @summary Create a new message thread
+ */
+export const CreateMessageThreadBody = zod.object({
+  "subject": zod.string(),
+  "body": zod.string(),
+  "tenantId": zod.number().optional(),
+  "propertyId": zod.number().optional()
+})
+
+
+/**
  * @summary List rental applications
  */
 export const ListApplicationsQueryParams = zod.object({

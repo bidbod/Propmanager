@@ -27,9 +27,20 @@ router.put("/me", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const { firstName, lastName, email } = req.body;
-  const rows = await db.update(usersTable).set({ firstName, lastName, email })
+  let rows = await db.update(usersTable).set({ firstName, lastName, email })
     .where(eq(usersTable.clerkUserId, userId)).returning();
-  if (!rows.length) { res.status(404).json({ error: "Not found" }); return; }
+  if (!rows.length) {
+    const [created] = await db.insert(usersTable).values({
+      clerkUserId: userId,
+      firstName: firstName ?? "",
+      lastName: lastName ?? "",
+      email: email ?? "",
+      role: "manager",
+      tier: "free",
+      scanCreditsUsed: 0,
+    }).returning();
+    rows = [created];
+  }
   res.json(rows[0]);
 });
 

@@ -28,12 +28,17 @@ router.post("/properties", async (req, res): Promise<void> => {
   }
 
   const { name, address, city, state, zip, type, status, bedrooms, bathrooms, squareFeet, rentAmount, description, imageUrl } = req.body;
-  const [row] = await db.insert(propertiesTable).values({
-    ownerClerkUserId: userId, name, address, city, state, zip,
-    type: type ?? "single_family", status: status ?? "vacant",
-    bedrooms, bathrooms, squareFeet, rentAmount, description, imageUrl,
-  }).returning();
-  res.status(201).json(row);
+  try {
+    const [row] = await db.insert(propertiesTable).values({
+      ownerClerkUserId: userId, name, address, city, state, zip,
+      type: type ?? "single_family", status: status ?? "vacant",
+      bedrooms, bathrooms, squareFeet, rentAmount, description, imageUrl,
+    }).returning();
+    res.status(201).json(row);
+  } catch (err: any) {
+    console.error("Property insert error:", err);
+    res.status(500).json({ error: err?.message ?? "Failed to create property" });
+  }
 });
 
 router.get("/properties/:id", async (req, res): Promise<void> => {

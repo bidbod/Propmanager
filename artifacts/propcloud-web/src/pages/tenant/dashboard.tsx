@@ -32,23 +32,22 @@ export default function TenantDashboard() {
           <CardContent>
             {isPaymentsLoading ? (
               <div className="h-16 bg-muted animate-pulse rounded"></div>
-            ) : nextPayment ? (
-              <div>
-                <div className="flex items-end gap-2 mb-1">
-                  <span className="text-4xl font-bold text-foreground">${nextPayment.amount.toLocaleString()}</span>
-                  <span className="text-muted-foreground mb-1">due {new Date(nextPayment.paymentDate).toLocaleDateString()}</span>
-                </div>
-                <Link href="/tenant/pay">
-                  <Button className="w-full mt-4">Pay Now</Button>
-                </Link>
-              </div>
             ) : (
               <div>
-                <div className="flex items-center gap-2 text-green-600 mb-4">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="font-medium">You're all caught up!</span>
-                </div>
-                <p className="text-sm text-muted-foreground">Your rent is paid for this month.</p>
+                {nextPayment ? (
+                  <div className="flex items-end gap-2 mb-3">
+                    <span className="text-4xl font-bold text-foreground">${nextPayment.amount.toLocaleString()}</span>
+                    <span className="text-muted-foreground mb-1">due {new Date(nextPayment.paymentDate).toLocaleDateString()}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-green-600 mb-3">
+                    <AlertCircle className="w-5 h-5" />
+                    <span className="font-medium">You're all caught up!</span>
+                  </div>
+                )}
+                <Link href="/tenant/pay">
+                  <Button className="w-full">Pay Now</Button>
+                </Link>
               </div>
             )}
           </CardContent>

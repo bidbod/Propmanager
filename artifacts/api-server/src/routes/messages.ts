@@ -57,6 +57,39 @@ router.get("/messages", async (req, res): Promise<void> => {
   res.json(rows);
 });
 
+router.post("/messages/threads", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
+  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+  const { subject, body, tenantId, propertyId } = req.body;
+  if (!subject || !body) { res.status(400).json({ error: "subject and body required" }); return; }
+
+  const [thread] = await db.insert(messageThreadsTable).values({
+    ownerClerkUserId: userId,
+    subject,
+    propertyId: propertyId ?? null,
+    tenantId: tenantId ?? null,
+  }).returning();
+
+  await db.insert(messagesTable).values({
+    threadId: thread.id, senderId: userId, senderName: "Manager", body,
+  });
+
+  const tenant = tenantId
+    ? await db.select().from(tenantsTable).where(eq(tenantsTable.id, tenantId)).limit(1)
+    : [];
+
+  res.status(201).json({
+    id: thread.id,
+    subject: thread.subject,
+    propertyId: thread.propertyId,
+    tenantId: thread.tenantId,
+    participantNames: tenant[0] ? [`${tenant[0].firstName} ${tenant[0].lastName}`, "Manager"] : ["Manager"],
+    lastMessageAt: thread.lastMessageAt?.toISOString() ?? new Date().toISOString(),
+    lastMessage: body,
+    unreadCount: 0,
+  });
+});
+
 router.post("/messages", async (req, res): Promise<void> => {
   const { userId } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
